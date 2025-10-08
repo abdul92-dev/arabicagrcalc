@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>حاسبة العمر المتقدمة - بالتقويم الميلادي والهجري</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Moment.js with locales and timezone support -->
+    <script src="https://momentjs.com/downloads/moment-with-locales.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/moment-timezone@0.5.43/builds/moment-timezone-with-data.min.js"></script>
+    
+    <!-- Hijri Date Library -->
+    <script src="https://cdn.jsdelivr.net/npm/hijri-date@1.0.0/hijri-date.min.js"></script>
+    
+    <!-- Custom Tailwind Configuration -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'arabic': ['Tahoma', 'Arial', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .card-shadow {
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+        .result-card {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+        .hijri-card {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+        .facts-card {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+        }
+        body {
+            font-family: 'Tahoma', 'Arial', sans-serif;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Header -->
+    <header class="gradient-bg text-white py-8">
+        <div class="container mx-auto px-4 text-center">
+            <h1 class="text-4xl md:text-5xl font-bold mb-4">🕰️ حاسبة العمر المتقدمة</h1>
+            <p class="text-xl md:text-2xl opacity-90">احسب عمرك بدقة بالتقويم الميلادي والهجري</p>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-8">
+        <!-- Calculator Card -->
+        <div class="max-w-4xl mx-auto">
+            <div class="bg-white rounded-2xl card-shadow p-8 mb-8">
+                <h2 class="text-3xl font-bold text-gray-800 mb-8 text-center">📅 أدخل تاريخ ميلادك</h2>
+                
+                <!-- Error Message -->
+                <div id="errorMessage" class="hidden bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-lg mb-6 text-center">
+                    <strong>خطأ:</strong> <span id="errorText"></span>
+                </div>
+
+                <!-- Input Form -->
+                <form id="ageCalculatorForm" class="space-y-6">
+                    <!-- Date Input -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div>
+                            <label for="day" class="block text-sm font-medium text-gray-700 mb-2">اليوم</label>
+                            <select id="day" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                                <option value="">اختر اليوم</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="month" class="block text-sm font-medium text-gray-700 mb-2">الشهر</label>
+                            <select id="month" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                                <option value="">اختر الشهر</option>
+                                <option value="1">يناير</option>
+                                <option value="2">فبراير</option>
+                                <option value="3">مارس</option>
+                                <option value="4">أبريل</option>
+                                <option value="5">مايو</option>
+                                <option value="6">يونيو</option>
+                                <option value="7">يوليو</option>
+                                <option value="8">أغسطس</option>
+                                <option value="9">سبتمبر</option>
+                                <option value="10">أكتوبر</option>
+                                <option value="11">نوفمبر</option>
+                                <option value="12">ديسمبر</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="year" class="block text-sm font-medium text-gray-700 mb-2">السنة</label>
+                            <select id="year" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                                <option value="">اختر السنة</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Timezone Selection -->
+                    <div>
+                        <label for="timezone" class="block text-sm font-medium text-gray-700 mb-2">المنطقة الزمنية</label>
+                        <select id="timezone" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                            <option value="Asia/Riyadh">الرياض (توقيت السعودية)</option>
+                            <option value="Asia/Dubai">دبي (توقيت الإمارات)</option>
+                            <option value="Africa/Cairo">القاهرة (توقيت مصر)</option>
+                            <option value="Asia/Kuwait">الكويت</option>
+                            <option value="Asia/Baghdad">بغداد (توقيت العراق)</option>
+                            <option value="Asia/Damascus">دمشق (توقيت سوريا)</option>
+                            <option value="Asia/Beirut">بيروت (توقيت لبنان)</option>
+                            <option value="Asia/Amman">عمان (توقيت الأردن)</option>
+                            <option value="Africa/Tunis">تونس</option>
+                            <option value="Africa/Algiers">الجزائر</option>
+                            <option value="Africa/Casablanca">الدار البيضاء (توقيت المغرب)</option>
+                        </select>
+                    </div>
+
+                    <!-- Calculate Button -->
+                    <div class="text-center">
+                        <button type="submit" class="bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white font-bold py-4 px-8 rounded-lg text-xl transition duration-300 transform hover:scale-105">
+                            🔢 احسب العمر
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Results Section -->
+            <div id="resultsSection" class="hidden space-y-6">
+                <!-- Gregorian Age Result -->
+                <div class="bg-white rounded-2xl card-shadow p-8 result-card text-white">
+                    <h3 class="text-2xl font-bold mb-6 text-center">📅 العمر بالتقويم الميلادي</h3>
+                    <div class="grid grid-cols-2 md:grid-cols-6 gap-4 text-center">
+                        <div class="bg-white bg-opacity-20 rounded-lg p-4">
+                            <div class="text-3xl font-bold" id="gregorianYears">0</div>
+                            <div class="text-sm opacity-90">سنة</div>
+                        </div>
+                        <div class="bg-white bg-opacity-20 rounded-lg p-4">
+                            <div class="text-3xl font-bold" id="gregorianMonths">0</div>
+                            <div class="text-sm opacity-90">شهر</div>
+                        </div>
+                        <div class="bg-white bg-opacity-20 rounded-lg p-4">
+                            <div class="text-3xl font-bold" id="gregorianDays">0</div>
+                            <div class="text-sm opacity-90">يوم</div>
+                        </div>
+                        <div class="bg-white bg-opacity-20 rounded-lg p-4">
+                            <div class="text-3xl font-bold" id="gregorianHours">0</div>
+                            <div class="text-sm opacity-90">ساعة</div>
+                        </div>
+                        <div class="bg-white bg-opacity-20 rounded-lg p-4">
+                            <div class="text-3xl font-bold" id="gregorianMinutes">0</div>
+                            <div class="text-sm opacity-90">دقيقة</div>
+                        </div>
+                        <div class="bg-white bg-opacity-20 rounded-lg p-4">
+                            <div class="text-3xl font-bold" id="gregorianSeconds">0</div>
+                            <div class="text-sm opacity-90">ثانية</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Hijri Age Result -->
+                <div class="bg-white rounded-2xl card-shadow p-8 hijri-card text-white">
+                    <h3 class="text-2xl font-bold mb-6 text-center">🌙 العمر بالتقويم الهجري</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-center">
+                        <div class="bg-white bg-opacity-20 rounded-lg p-4">
+                            <div class="text-3xl font-bold" id="hijriYears">0</div>
+                            <div class="text-sm opacity-90">سنة هجرية</div>
+                        </div>
+                        <div class="bg-white bg-opacity-20 rounded-lg p-4">
+                            <div class="text-3xl font-bold" id="hijriMonths">0</div>
+                            <div class="text-sm opacity-90">شهر هجري</div>
+                        </div>
+                        <div class="bg-white bg-opacity-20 rounded-lg p-4">
+                            <div class="text-3xl font-bold" id="hijriDays">0</div>
+                            <div class="text-sm opacity-90">يوم</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Additional Facts -->
+                <div class="bg-white rounded-2xl card-shadow p-8 facts-card text-white">
+                    <h3 class="text-2xl font-bold mb-6 text-center">📊 معلومات إضافية</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="bg-white bg-opacity-20 rounded-lg p-4 text-center">
+                            <div class="text-lg font-semibold mb-2">يوم الولادة</div>
+                            <div class="text-2xl font-bold" id="birthDayOfWeek">-</div>
+                        </div>
+                        <div class="bg-white bg-opacity-20 rounded-lg p-4 text-center">
+                            <div class="text-lg font-semibold mb-2">أيام متبقية لعيد الميلاد</div>
+                            <div class="text-2xl font-bold" id="daysToNextBirthday">-</div>
+                        </div>
+                        <div class="bg-white bg-opacity-20 rounded-lg p-4 text-center">
+                            <div class="text-lg font-semibold mb-2">إجمالي الأيام المعاشة</div>
+                            <div class="text-2xl font-bold" id="totalDaysLived">-</div>
+                        </div>
+                        <div class="bg-white bg-opacity-20 rounded-lg p-4 text-center">
+                            <div class="text-lg font-semibold mb-2">إجمالي الساعات المعاشة</div>
+                            <div class="text-2xl font-bold" id="totalHoursLived">-</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-8 mt-16">
+        <div class="container mx-auto px-4 text-center">
+            <p class="text-lg mb-2">حاسبة العمر المتقدمة</p>
+            <p class="text-gray-400">خصوصيتك مهمة لنا - لا يتم جمع أو حفظ أي بيانات شخصية</p>
+        </div>
+    </footer>
+
+    <script>
+        // Arabic day names
+        const arabicDays = {
+            'Sunday': 'الأحد',
+            'Monday': 'الاثنين',
+            'Tuesday': 'الثلاثاء',
+            'Wednesday': 'الأربعاء',
+            'Thursday': 'الخميس',
+            'Friday': 'الجمعة',
+            'Saturday': 'السبت'
+        };
+
+        // Initialize the page
+        document.addEventListener('DOMContentLoaded', function() {
+            initializePage();
+            setupEventListeners();
+            updateLiveClock();
+        });
+
+        function initializePage() {
+            // Set moment.js to Arabic locale
+            moment.locale('ar');
+            
+            // Populate day dropdown
+            const daySelect = document.getElementById('day');
+            for (let i = 1; i <= 31; i++) {
+                const option = document.createElement('option');
+                option.value = i;
+                option.textContent = i;
+                daySelect.appendChild(option);
+            }
+
+            // Populate year dropdown (1900 to current year)
+            const yearSelect = document.getElementById('year');
+            const currentYear = new Date().getFullYear();
+            for (let i = currentYear; i >= 1900; i--) {
+                const option = document.createElement('option');
+                option.value = i;
+                option.textContent = i;
+                yearSelect.appendChild(option);
+            }
+        }
+
+        function setupEventListeners() {
+            document.getElementById('ageCalculatorForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                calculateAge();
+            });
+        }
+
+        function showError(message) {
+            const errorDiv = document.getElementById('errorMessage');
+            const errorText = document.getElementById('errorText');
+            errorText.textContent = message;
+            errorDiv.classList.remove('hidden');
+            
+            // Hide error after 5 seconds
+            setTimeout(() => {
+                errorDiv.classList.add('hidden');
+            }, 5000);
+        }
+
+        function validateInput() {
+            const day = document.getElementById('day').value;
+            const month = document.getElementById('month').value;
+            const year = document.getElementById('year').value;
+
+            if (!day || !month || !year) {
+                showError('يرجى إدخال جميع بيانات تاريخ الميلاد (اليوم، الشهر، السنة)');
+                return false;
+            }
+
+            const birthDate = new Date(year, month - 1, day);
+            const currentDate = new Date();
+
+            if (birthDate > currentDate) {
+                showError('تاريخ الميلاد لا يمكن أن يكون في المستقبل');
+                return false;
+            }
+
+            if (year < 1900) {
+                showError('يرجى إدخال سنة صحيحة (من 1900 فما فوق)');
+                return false;
+            }
+
+            // Check if the date is valid
+            if (birthDate.getDate() != day || birthDate.getMonth() != month - 1 || birthDate.getFullYear() != year) {
+                showError('تاريخ الميلاد غير صحيح، يرجى التحقق من البيانات المدخلة');
+                return false;
+            }
+
+            return true;
+        }
+
+        function calculateAge() {
+            if (!validateInput()) {
+                return;
+            }
+
+            const day = parseInt(document.getElementById('day').value);
+            const month = parseInt(document.getElementById('month').value);
+            const year = parseInt(document.getElementById('year').value);
+            const timezone = document.getElementById('timezone').value;
+
+            // Calculate Gregorian age
+            calculateGregorianAge(day, month, year, timezone);
+            
+            // Calculate Hijri age
+            calculateHijriAge(day, month, year);
+            
+            // Calculate additional facts
+            calculateAdditionalFacts(day, month, year, timezone);
+
+            // Show results
+            document.getElementById('resultsSection').classList.remove('hidden');
+            
+            // Scroll to results
+            document.getElementById('resultsSection').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function calculateGregorianAge(day, month, year, timezone) {
+            const birthDate = moment.tz(`${year}-${month.toString().padStart(2, '0')}-${day.toString().padStart(2, '0')}`, timezone);
+            const now = moment.tz(timezone);
+
+            const years = now.diff(birthDate, 'years');
+            birthDate.add(years, 'years');
+            
+            const months = now.diff(birthDate, 'months');
+            birthDate.add(months, 'months');
+            
+            const days = now.diff(birthDate, 'days');
+            birthDate.add(days, 'days');
+            
+            const hours = now.diff(birthDate, 'hours');
+            birthDate.add(hours, 'hours');
+            
+            const minutes = now.diff(birthDate, 'minutes');
+            birthDate.add(minutes, 'minutes');
+            
+            const seconds = now.diff(birthDate, 'seconds');
+
+            document.getElementById('gregorianYears').textContent = years;
+            document.getElementById('gregorianMonths').textContent = months;
+            document.getElementById('gregorianDays').textContent = days;
+            document.getElementById('gregorianHours').textContent = hours;
+            document.getElementById('gregorianMinutes').textContent = minutes;
+            document.getElementById('gregorianSeconds').textContent = seconds;
+
+            // Update seconds in real-time
+            setInterval(() => {
+                const currentNow = moment.tz(timezone);
+                const totalSeconds = currentNow.diff(moment.tz(`${year}-${month.toString().padStart(2, '0')}-${day.toString().padStart(2, '0')}`, timezone), 'seconds');
+                const currentSecond = totalSeconds % 60;
+                document.getElementById('gregorianSeconds').textContent = currentSecond;
+            }, 1000);
+        }
+
+        function calculateHijriAge(day, month, year) {
+            try {
+                // Convert Gregorian birth date to Hijri
+                const gregorianBirth = new Date(year, month - 1, day);
+                const hijriBirthDate = HijriDate.fromGregorian(gregorianBirth.getFullYear(), gregorianBirth.getMonth() + 1, gregorianBirth.getDate());
+                
+                // Get current date in Hijri
+                const now = new Date();
+                const hijriNow = HijriDate.fromGregorian(now.getFullYear(), now.getMonth() + 1, now.getDate());
+
+                // Calculate age difference
+                let hijriYears = hijriNow.hy - hijriBirthDate.hy;
+                let hijriMonths = hijriNow.hm - hijriBirthDate.hm;
+                let hijriDays = hijriNow.hd - hijriBirthDate.hd;
+
+                // Adjust for negative days
+                if (hijriDays < 0) {
+                    hijriMonths--;
+                    hijriDays += 30; // Approximate days in Hijri month
+                }
+
+                // Adjust for negative months
+                if (hijriMonths < 0) {
+                    hijriYears--;
+                    hijriMonths += 12;
+                }
+
+                // Ensure non-negative values
+                hijriYears = Math.max(0, hijriYears);
+                hijriMonths = Math.max(0, hijriMonths);
+                hijriDays = Math.max(0, hijriDays);
+
+                document.getElementById('hijriYears').textContent = hijriYears;
+                document.getElementById('hijriMonths').textContent = hijriMonths;
+                document.getElementById('hijriDays').textContent = hijriDays;
+            } catch (error) {
+                console.error('Error calculating Hijri age:', error);
+                // Fallback calculation using approximate conversion
+                calculateHijriFallback(day, month, year);
+            }
+        }
+
+        function calculateHijriFallback(day, month, year) {
+            // Fallback method using approximate Hijri conversion
+            const gregorianBirth = new Date(year, month - 1, day);
+            const currentDate = new Date();
+            
+            // Approximate conversion: Hijri year ≈ Gregorian year - 579
+            const birthHijriYear = year - 579;
+            const currentHijriYear = currentDate.getFullYear() - 579;
+            
+            let hijriYears = currentHijriYear - birthHijriYear;
+            let hijriMonths = currentDate.getMonth() - (month - 1);
+            let hijriDays = currentDate.getDate() - day;
+
+            // Adjust for negative days
+            if (hijriDays < 0) {
+                hijriMonths--;
+                hijriDays += 30;
+            }
+
+            // Adjust for negative months
+            if (hijriMonths < 0) {
+                hijriYears--;
+                hijriMonths += 12;
+            }
+
+            // Ensure non-negative values
+            hijriYears = Math.max(0, hijriYears);
+            hijriMonths = Math.max(0, hijriMonths);
+            hijriDays = Math.max(0, hijriDays);
+
+            document.getElementById('hijriYears').textContent = hijriYears;
+            document.getElementById('hijriMonths').textContent = hijriMonths;
+            document.getElementById('hijriDays').textContent = hijriDays;
+        }
+
+        function calculateAdditionalFacts(day, month, year, timezone) {
+            const birthDate = moment.tz(`${year}-${month.toString().padStart(2, '0')}-${day.toString().padStart(2, '0')}`, timezone);
+            const now = moment.tz(timezone);
+
+            // Day of the week of birth
+            const dayOfWeek = birthDate.format('dddd');
+            const arabicDayOfWeek = arabicDays[birthDate.locale('en').format('dddd')] || dayOfWeek;
+            document.getElementById('birthDayOfWeek').textContent = arabicDayOfWeek;
+
+            // Days to next birthday
+            const nextBirthday = moment.tz(`${now.year()}-${month.toString().padStart(2, '0')}-${day.toString().padStart(2, '0')}`, timezone);
+            if (nextBirthday.isBefore(now)) {
+                nextBirthday.add(1, 'year');
+            }
+            const daysToNext = nextBirthday.diff(now, 'days');
+            document.getElementById('daysToNextBirthday').textContent = daysToNext;
+
+            // Total days lived
+            const totalDays = now.diff(birthDate, 'days');
+            document.getElementById('totalDaysLived').textContent = totalDays.toLocaleString('ar-SA');
+
+            // Total hours lived
+            const totalHours = now.diff(birthDate, 'hours');
+            document.getElementById('totalHoursLived').textContent = totalHours.toLocaleString('ar-SA');
+        }
+
+        function updateLiveClock() {
+            // This function can be used to update live elements if needed
+            setInterval(() => {
+                // Update any live elements here
+            }, 1000);
+        }
+    </script>
+</body>
+</html>
